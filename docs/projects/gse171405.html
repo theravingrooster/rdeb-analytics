@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GSE171405 · RDEB Analytics</title>
-  <meta name="description" content="GSE171405: public microarray comparison of RDEB wounds, intact RDEB skin, and healthy skin. Data loading and QC are complete.">
+  <meta name="description" content="GSE171405: public microarray comparison of RDEB wounds, intact RDEB skin, and healthy skin. Data loading, QC and differential expression (limma-style) are complete.">
   <meta name="author" content="Ryan Kern">
   <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
@@ -50,7 +50,7 @@
     <section class="prose" aria-labelledby="question-heading">
       <h2 id="question-heading">Question</h2>
       <p>Compare expression in three groups from one public series: RDEB wounds (EBw), intact RDEB skin from the same patients (EBn), and healthy skin.</p>
-      <p>Notebook 01 loads that series and checks the matrix. Differential expression, pathway enrichment, and signature reversal are later steps.</p>
+      <p>Notebook 01 loads that series and checks the matrix. Notebook 02 finds the genes that differ between the groups. Pathway enrichment and signature reversal are later steps.</p>
     </section>
 
     <section aria-labelledby="dataset-heading">
@@ -115,9 +115,9 @@
     <section class="prose" aria-labelledby="status-heading">
       <h2 id="status-heading">Status</h2>
       <p class="status"><span class="status-label">Done</span> Data loading and quality control</p>
+      <p class="status"><span class="status-label">Done</span> Differential expression with a limma-style linear model</p>
       <h3>Next steps</h3>
       <ol>
-        <li>Differential expression with a limma-style linear model.</li>
         <li>Pathway enrichment for inflammation, fibrosis, JAK-STAT, extracellular matrix, and cytokine signaling.</li>
         <li>Signature reversal against LINCS/CMap-style resources.</li>
       </ol>
@@ -142,14 +142,90 @@
     </section>
     </div>
     <div class="wrap">
+    <section class="prose" aria-labelledby="de-heading">
+      <h2 id="de-heading">Differential expression</h2>
+      <p>Notebook 02 asks which genes are expressed differently between the groups. The data are microarray intensities, not RNA-seq counts, so it uses a limma-style linear model: a fit for each gene, with the variance of each gene steadied using what all the genes show together. Wound versus intact skin is a <em>paired</em> comparison, which means each patient's wound is compared with that same patient's intact skin. Genes count as different when the false discovery rate (FDR) is below 0.05 and the change is at least 2-fold (|log2 fold change| of 1 or more). 12,851 genes passed the expression filter and were tested.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>Genes passing FDR &lt; 0.05 and |log2 fold change| &ge; 1. Up means higher in the first-named group. Counts come from notebook 02.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Comparison</th>
+              <th scope="col">Up</th>
+              <th scope="col">Down</th>
+              <th scope="col">Total</th>
+              <th scope="col">FDR &lt; 0.05 alone</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">EBw vs EBn (paired)</th><td>824</td><td>881</td><td>1,705</td><td>4,784</td></tr>
+            <tr><th scope="row">EBn vs HC</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">EBw vs HC</th><td>907</td><td>967</td><td>1,874</td><td>4,177</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>What the data show</h3>
+      <ul>
+        <li><strong>Wounds differ strongly from the same patient's intact skin.</strong> 1,705 genes pass both cutoffs, split about evenly between higher and lower. All 50 genes in the heatmap move the same way in all six patients.</li>
+        <li><strong>Intact RDEB skin and healthy skin look alike here.</strong> No gene passes FDR &lt; 0.05 in that comparison. With six samples per group, only large differences could have been detected, so this does not prove the two are the same.</li>
+        <li><strong>The wound signature also appears against healthy skin.</strong> 1,435 genes pass both cutoffs in both wound comparisons, all in the same direction.</li>
+        <li><strong>Genes higher in wounds (wound vs own intact skin).</strong> <em>CXCL8</em> (+4.96 log2 fold change), <em>MMP1</em> (+4.69), <em>IL1B</em> (+3.66), <em>MMP3</em> (+3.15), <em>SOCS3</em> (+2.25), <em>KRT16</em> (+2.07), <em>S100A9</em> (+1.72), <em>S100A8</em> (+1.29) and <em>KRT6A</em> (+1.21). <em>COL7A1</em> was not significantly different (&minus;0.60, FDR 0.071), and <em>TGFB1</em> and <em>IL6</em> were removed by the expression filter, so they were not tested.</li>
+        <li><strong>The strongest single genes</strong> higher in wounds include <em>CHN1</em>, <em>FCGR2A</em>, <em>PDLIM7</em>, <em>NID1</em> and <em>PLAUR</em>. Lower in wounds: <em>PAMR1</em>, <em>MT4</em>, <em>LAMB4</em>, <em>GHR</em> and <em>LONRF1</em>.</li>
+      </ul>
+      <p>Limits: six samples per group, bulk skin biopsies (a wound may simply contain more of some cell types), and one wound sample (EB4w) that is less like its group than the others. A cross-check with the original R limma package gave the same gene calls. These are exploratory results from one public dataset, not validated findings.</p>
+    </section>
+    </div>
+    <div class="wrap wrap-wide">
+    <section aria-labelledby="de-figures-heading">
+      <h2 id="de-figures-heading">Differential expression figures</h2>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Principal component analysis. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/02_pca.png" width="2816" height="1174"
+            alt="Two principal component plots of the 18 samples. In the left plot, the six RDEB wound samples sit to the left along the first axis, which carries 47 percent of the variance, while the intact RDEB skin and healthy control samples overlap on the right. Lines join each patient's wound and intact samples. The right plot shows components 2 and 3.">
+        </div>
+        <figcaption>Sample overview (PCA). The first axis separates wounds from everything else. Intact RDEB skin and healthy skin overlap. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/02_pca.png">figures/02_pca.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Volcano plots for the three comparisons. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/02_volcano.png" width="4025" height="1354"
+            alt="Three volcano plots. Wound versus own intact skin: 824 genes up and 881 down. Intact RDEB skin versus healthy skin: no genes pass the cutoffs. Wound versus healthy skin: 907 up and 967 down. Top genes are labeled.">
+        </div>
+        <figcaption>Volcano plots: size of change on the horizontal axis, strength of evidence on the vertical axis. Colored points pass FDR &lt; 0.05 and at least a 2-fold change. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/02_volcano.png">figures/02_volcano.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Heatmap of the top 50 genes. Scroll if needed.">
+          <img src="../assets/gse171405/02_heatmap_top50_paired.png" width="2033" height="3214"
+            alt="Heatmap of the 50 most significant genes from the paired wound versus intact skin comparison across all 18 samples. The wound samples are on the left, intact RDEB skin in the middle and healthy controls on the right. Genes fall into two blocks: higher in wounds, and lower in wounds. Healthy controls look like intact RDEB skin.">
+        </div>
+        <figcaption>Top 50 genes from the wound-versus-intact comparison. Red is above that gene's average, blue is below. Healthy controls look like intact RDEB skin. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/02_heatmap_top50_paired.png">figures/02_heatmap_top50_paired.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Boxplots for genes chosen in advance. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/02_boxplots_apriori_genes.png" width="4169" height="2519"
+            alt="Boxplots of 15 genes chosen in advance because of RDEB biology, across wound, intact RDEB skin and healthy control samples, with lines joining each patient's wound and intact samples. MMP1, MMP3, IL1B, IL8, SOCS3, KRT16, S100A8 and S100A9 are higher in wounds. COL7A1 and STAT3 show no clear change.">
+        </div>
+        <figcaption>Genes chosen in advance because of RDEB biology. <em>IL8</em> is the platform's name for <em>CXCL8</em>. <em>TGFB1</em> and <em>IL6</em> were removed by the expression filter. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/02_boxplots_apriori_genes.png">figures/02_boxplots_apriori_genes.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Overlap of differentially expressed genes. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/02_overlap.png" width="2763" height="1315"
+            alt="Overlap charts. Genes higher in the first-named group: 706 shared by wound versus intact and wound versus healthy, 201 only against healthy, 118 only in the paired comparison. Genes lower: 729 shared, 238 only against healthy, 152 only in the paired comparison. Intact skin versus healthy has none.">
+        </div>
+        <figcaption>Overlap between comparisons, for genes higher and lower in the first-named group. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/02_overlap.png">figures/02_overlap.png</a>.</figcaption>
+      </figure>
+    </section>
+    </div>
+    <div class="wrap">
     <section class="prose" aria-labelledby="code-heading">
       <h2 id="code-heading">Code</h2>
-      <p>The notebook downloads the public GEO files when it runs. Those files are not stored in the repository.</p>
+      <p>The notebooks download the public GEO files when they run. Those files are not stored in the repository.</p>
       <ul>
-        <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb">Notebook on GitHub</a></li>
-        <li><a href="https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb">Open the notebook in Colab</a></li>
+        <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb">Notebook 01 (download and load) on GitHub</a></li>
+        <li><a href="https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb">Open notebook 01 in Colab</a></li>
+        <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/02_differential_expression.ipynb">Notebook 02 (differential expression) on GitHub</a></li>
+        <li><a href="https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/02_differential_expression.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open notebook 02 in Colab" width="117" height="20"></a></li>
         <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/README.md">Project README on GitHub</a></li>
-        <li><a href="https://github.com/theravingrooster/rdeb-analytics/tree/main/projects/gse171405/results">QC tables on GitHub</a></li>
+        <li><a href="https://github.com/theravingrooster/rdeb-analytics/tree/main/projects/gse171405/results">QC and differential-expression tables on GitHub</a></li>
       </ul>
     </section>
     </div>

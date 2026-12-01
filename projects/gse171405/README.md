@@ -1,12 +1,24 @@
 # RDEB wound transcriptome proof of concept (GSE171405)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb)
+[![Open notebook 01 in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb) [![Open notebook 02 in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/02_differential_expression.ipynb)
 
 A small, reproducible project using **public** gene-expression data from people with recessive dystrophic epidermolysis bullosa (RDEB). The aim is to practice a clean analysis — differential expression, pathway enrichment, and a simple drug-repurposing / signature-reversal step — and share it on GitHub.
 
 Portfolio page: <https://theravingrooster.github.io/rdeb-analytics/projects/gse171405.html>
 
-**Status:** notebook 01 (download, load, and QC) is complete. Differential expression, pathway enrichment, and signature reversal are planned and have not been run.
+**Status:** notebook 01 (download, load, and QC) and notebook 02 (differential expression) are complete. Pathway enrichment and signature reversal are planned and have not been run.
+
+## Results so far (notebook 02)
+
+A limma-style moderated t-test (`src/limma_lite.py`, cross-checked against R limma 3.62.2) on 12,851 expressed genes. Genes pass at FDR < 0.05 and |log2 fold change| >= 1:
+
+| Comparison | Up | Down | Total | FDR < 0.05 alone |
+| --- | --- | --- | --- | --- |
+| EBw vs EBn (paired by patient) | 824 | 881 | 1,705 | 4,784 |
+| EBn vs HC | 0 | 0 | 0 | 0 |
+| EBw vs HC | 907 | 967 | 1,874 | 4,177 |
+
+Wounds differ strongly from the same patients' intact skin; intact RDEB skin and healthy skin are not distinguishable at this sample size (6 per group). See the notebook for methods, figures (`figures/02_*.png`), tables (`results/de_*.csv`), and caveats. These are exploratory results from one public dataset, not validated findings.
 
 This repo uses **public GEO data only**. It does not use, and should never be given, real identifiable patient data.
 
@@ -69,18 +81,18 @@ pandas can also stream a `.gz` table (the series matrix still needs a small pars
 For notebook 01, from `requirements.txt` or in a Colab cell:
 
 ```text
-pandas numpy matplotlib seaborn
+pandas numpy scipy scikit-learn matplotlib seaborn
 ```
 
 ```python
-%pip install -q pandas numpy matplotlib seaborn
+%pip install -q pandas numpy scipy scikit-learn matplotlib seaborn
 ```
 
-No GEO-specific parser is required. The files are gzip-compressed text; `src/geo.py` (and the first notebook) reads them with pandas. Later notebooks may add `gseapy`, `statsmodels`, and/or `scipy`.
+No GEO-specific parser is required. The files are gzip-compressed text; `src/geo.py` reads them with pandas. Notebook 02 also uses `src/limma_lite.py` (the moderated t-test). In Colab both helper files are downloaded from this repo automatically. Later notebooks may add `gseapy`.
 
 ## How to open in Google Colab
 
-The first notebook is written to run top-to-bottom in Colab. It installs the packages above, downloads the official files, and does not depend on a local clone.
+Both notebooks are written to run top-to-bottom in Colab. They install the packages above, download the official files (and, for notebook 02, the two small helper modules from this repo), and do not depend on a local clone.
 
 **Option A — upload the notebook**
 
@@ -121,7 +133,7 @@ jupyter nbconvert --to notebook --execute notebooks/01_download_and_load.ipynb -
 | Step | Notebook | What we will do |
 | --- | --- | --- |
 | 1. Download and load | `notebooks/01_download_and_load.ipynb` | Fetch the official GEO files, build the sample table (group, donor), and run sanity checks |
-| 2. Differential expression | planned | Compare EBw vs EBn, EBw vs HC, and EBn vs HC with a microarray-appropriate model |
+| 2. Differential expression | `notebooks/02_differential_expression.ipynb` | Limma-style moderated t-tests: EBw vs EBn (paired), EBn vs HC, EBw vs HC; PCA, volcano, heatmap, overlap, and gene boxplots |
 | 3. Pathway enrichment | planned | Inflammation, fibrosis, JAK-STAT, ECM, and cytokine signaling (e.g. gseapy) |
 | 4. Signature reversal | planned | Rank candidate compounds whose signatures oppose the RDEB-wound expression pattern (LINCS/CMap-style) |
 | 5. Figures and writeup | planned | Publication-style figures, tables, and a short plain-language interpretation |
@@ -133,8 +145,21 @@ projects/gse171405/
   README.md
   requirements.txt
   notebooks/01_download_and_load.ipynb
-  src/geo.py              # download + parse helpers for later notebooks
+  notebooks/02_differential_expression.ipynb
+  src/geo.py              # download + parse helpers
+  src/limma_lite.py       # limma-style moderated t-test (empirical Bayes) in Python
+  tests/test_limma_lite.py  # unit tests for the moderated t-test
+  scripts/crosscheck_limma.R  # optional cross-check against R limma
   figures/                # plots written by the notebooks
-  results/                # clean tables written by the notebooks
+  results/                # clean tables written by the notebooks (de_*.csv, de_summary.csv, ...)
   data/raw/               # downloaded GEO files (gitignored)
 ```
+
+## Methods in brief (notebook 02)
+
+- **Scale:** the values are already log2 (range 4.7 to 15.0); no transform.
+- **Filter:** keep probes above 6.5 (about 1 log2 unit over the background peak) in at least 6 of 18 samples: 15,979 of 47,323 probes.
+- **Collapse:** one probe per gene symbol, the one with the highest mean across all samples: 12,851 genes.
+- **Model:** per-gene linear model, empirical-Bayes variance moderation (Smyth 2004), Benjamini-Hochberg FDR. The paired comparison includes one term per patient.
+- **Cross-check:** R limma 3.62.2 on the same matrix agrees to about 1e-5 (same gene calls). Run `Rscript scripts/crosscheck_limma.R` after the notebook. R is not needed for the notebook itself.
+- **Tests:** `python -m pytest projects/gse171405/tests`.
