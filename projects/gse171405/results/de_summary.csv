@@ -1,0 +1,4 @@
+comparison,first_group,second_group,paired,genes_tested,up_FDR05_lfc1,down_FDR05_lfc1,total_FDR05_lfc1,up_FDR05,down_FDR05,total_FDR05,prior_df_d0,residual_df
+EBw_vs_EBn_paired,EBw,EBn,True,12851,824,881,1705,2205,2579,4784,3.72,5
+EBn_vs_HC,EBn,HC,False,12851,0,0,0,0,0,0,3.26,10
+EBw_vs_HC,EBw,HC,False,12851,907,967,1874,1967,2210,4177,3.6,10

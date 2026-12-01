@@ -1,11 +1,13 @@
-# Notebook 01 (download and load)
+# Notebooks 01 and 02
 pandas>=2.0
 numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.2
 matplotlib>=3.7
 seaborn>=0.13
 
-# Planned for later notebooks (not required to run 01)
+# Optional: run the unit tests for src/limma_lite.py
+# pytest
+
+# Planned for later notebooks
 # gseapy          # pathway enrichment
-# statsmodels     # microarray-style linear models
-# scipy
-# Adjust later if we use rpy2 + limma, or another DE method.
