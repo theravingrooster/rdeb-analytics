@@ -1,0 +1,10 @@
+comparison,library,pathways_tested,up_FDR<0.05,down_FDR<0.05,FDR<0.25
+EBw_vs_EBn_paired,MSigDB_Hallmark_2020,50,18,5,40
+EBw_vs_EBn_paired,Reactome_2022,1185,88,2,289
+EBw_vs_EBn_paired,KEGG_2021_Human,301,73,13,143
+EBn_vs_HC,MSigDB_Hallmark_2020,50,7,5,19
+EBn_vs_HC,Reactome_2022,1185,17,43,276
+EBn_vs_HC,KEGG_2021_Human,301,48,7,123
+EBw_vs_HC,MSigDB_Hallmark_2020,50,19,8,38
+EBw_vs_HC,Reactome_2022,1185,84,19,227
+EBw_vs_HC,KEGG_2021_Human,301,75,16,147

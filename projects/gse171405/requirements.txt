@@ -1,13 +1,14 @@
-# Notebooks 01 and 02
+# Notebooks 01, 02 and 03
 pandas>=2.0
 numpy>=1.24
 scipy>=1.10
 scikit-learn>=1.2
 matplotlib>=3.7
 seaborn>=0.13
+gseapy>=1.1       # notebook 03 (pathway enrichment)
 
 # Optional: run the unit tests for src/limma_lite.py
 # pytest
 
 # Planned for later notebooks
-# gseapy          # pathway enrichment
+# (signature reversal: to be decided)

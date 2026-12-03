@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GSE171405 · RDEB Analytics</title>
-  <meta name="description" content="GSE171405: public microarray comparison of RDEB wounds, intact RDEB skin, and healthy skin. Data loading, QC and differential expression (limma-style) are complete.">
+  <meta name="description" content="GSE171405: public microarray comparison of RDEB wounds, intact RDEB skin, and healthy skin. Data loading, QC and differential expression (limma-style) and pathway enrichment are complete.">
   <meta name="author" content="Ryan Kern">
   <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
@@ -51,7 +51,7 @@
     <section class="prose" aria-labelledby="question-heading">
       <h2 id="question-heading">Question</h2>
       <p>Compare expression in three groups from one public series: RDEB wounds (EBw), intact RDEB skin from the same patients (EBn), and healthy skin.</p>
-      <p>Notebook 01 loads that series and checks the matrix. Notebook 02 finds the genes that differ between the groups. Pathway enrichment and signature reversal are later steps.</p>
+      <p>Notebook 01 loads that series and checks the matrix. Notebook 02 finds the genes that differ between the groups. Notebook 03 asks which biological pathways those genes belong to. Signature reversal is the next step.</p>
     </section>
 
     <section aria-labelledby="dataset-heading">
@@ -117,9 +117,9 @@
       <h2 id="status-heading">Status</h2>
       <p class="status"><span class="status-label">Done</span> Data loading and quality control</p>
       <p class="status"><span class="status-label">Done</span> Differential expression with a limma-style linear model</p>
+      <p class="status"><span class="status-label">Done</span> Pathway enrichment (GSEA and over-representation)</p>
       <h3>Next steps</h3>
       <ol>
-        <li>Pathway enrichment for inflammation, fibrosis, JAK-STAT, extracellular matrix, and cytokine signaling.</li>
         <li>Signature reversal against LINCS/CMap-style resources.</li>
       </ol>
     </section>
@@ -217,6 +217,54 @@
     </section>
     </div>
     <div class="wrap">
+    <section class="prose" aria-labelledby="pe-heading">
+      <h2 id="pe-heading">Pathway enrichment</h2>
+      <p>Notebook 03 asks whether the genes that change are concentrated in known biological programs. It uses two methods. Preranked GSEA ranks all 12,741 genes (after matching gene names) by their moderated t-statistic from notebook 02 and checks whether the genes of each pathway sit near the top or bottom. Over-representation analysis takes only the genes that passed the notebook 02 cutoffs and tests each pathway against all tested genes. The pathway collections are MSigDB Hallmark 2020 (main), Reactome 2022, and KEGG 2021 Human, with a fixed random seed and 2,000 permutations. NES is the enrichment score; positive means higher in the first-named group.</p>
+      <h3>What the data show (wound vs the same patient's intact skin)</h3>
+      <ul>
+        <li><strong>Strong inflammation, interferon, and matrix signals in wounds.</strong> 23 of 50 Hallmark programs reach FDR &lt; 0.05 (18 higher in wounds, 5 lower). Top: Epithelial Mesenchymal Transition (NES 2.83), Interferon Gamma Response (2.72), Interferon Alpha Response (2.51), Inflammatory Response (2.45), Complement (2.29). In bulk skin, "Epithelial Mesenchymal Transition" mostly means that extracellular matrix genes are higher, not that cells are changing type.</li>
+        <li><strong>Extracellular matrix and collagen.</strong> Reactome Extracellular Matrix Organization 2.50, Collagen Formation 2.17, Integrin Cell Surface Interactions 2.28 (all FDR &lt; 0.001).</li>
+        <li><strong>Lower in wounds:</strong> metabolic programs, including Bile Acid Metabolism (&minus;1.96, FDR 0.0025) and Fatty Acid Metabolism (&minus;1.63, FDR 0.015).</li>
+        <li><strong>Mixed results for some themes.</strong> IL-6/JAK/STAT3 (Hallmark NES 1.79, FDR 0.0019) is significant, but KEGG JAK-STAT signaling (1.02, FDR 0.54) is not. Reactome Interleukin-1 signaling (1.33, FDR 0.30) is not significant even though <em>IL1B</em> is strongly up. Hallmark TGF-beta Signaling is up (1.55, FDR 0.015), but the KEGG and Reactome TGF-beta pathways are not (FDR 0.74 and 0.87). Reactome Keratinization is not significant (&minus;1.23, FDR 0.55).</li>
+        <li><strong>Intact RDEB skin vs healthy skin.</strong> No single gene passed the cutoffs in notebook 02, but GSEA sees coordinated shifts: Interferon Alpha Response (NES 2.46), IL-6/JAK/STAT3 (2.14), and Inflammatory Response (2.09) are higher, and Reactome Keratinization is lower (&minus;2.64). Keratinization is also lower in wounds vs healthy skin (&minus;2.67).</li>
+      </ul>
+      <p>Limits: six samples per group; GSEA p-values treat genes as independent, so they are somewhat optimistic; bulk biopsies mix cell types, so immune and matrix signals may partly reflect which cells are present; and a positive score shows where gene levels lean, not that a pathway is switched on. These are exploratory results from one public dataset.</p>
+    </section>
+    </div>
+    <div class="wrap wrap-wide">
+    <section aria-labelledby="pe-figures-heading">
+      <h2 id="pe-figures-heading">Pathway enrichment figures</h2>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Top pathways chart. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/03_top_pathways_EBw_vs_EBn.png" width="4680" height="1894"
+            alt="Three bar charts of the strongest pathways in each direction for wound versus own intact skin, one each for MSigDB Hallmark, Reactome, and KEGG. Higher in wounds: Epithelial Mesenchymal Transition, interferon response, inflammatory response, complement, extracellular matrix organization. Lower in wounds: mainly metabolic pathways such as bile acid and fatty acid metabolism.">
+        </div>
+        <figcaption>Strongest pathways in wounds compared with the same patient's intact skin. A star marks FDR below 0.05. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/03_top_pathways_EBw_vs_EBn.png">figures/03_top_pathways_EBw_vs_EBn.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="GSEA running-score plots. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/03_gsea_running_score.png" width="2770" height="2217"
+            alt="Four running-score plots for wound versus own intact skin. Inflammatory Response, IL-6/JAK/STAT3 Signaling, and Epithelial Mesenchymal Transition peak at the left, where genes are higher in wounds. Keratinization shows no clear enrichment.">
+        </div>
+        <figcaption>GSEA running-score plots for four pre-chosen themes. A curve that peaks on the left means the pathway's genes tend to be higher in wounds. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/03_gsea_running_score.png">figures/03_gsea_running_score.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Heatmap of enrichment scores for the pre-chosen pathways. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/03_theme_nes_heatmap.png" width="2484" height="2985"
+            alt="Heatmap of normalized enrichment scores for pre-chosen inflammation, JAK-STAT, interferon, cytokine, matrix, TGF-beta, and keratinocyte pathways across three comparisons. Most inflammation and matrix pathways are positive for both wound comparisons. Keratinization is strongly negative for intact RDEB skin versus healthy skin and for wounds versus healthy skin.">
+        </div>
+        <figcaption>Enrichment scores for the pathways chosen in advance, in all three comparisons. Star: FDR below 0.05. Dot: FDR below 0.25. n/a: not tested. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/03_theme_nes_heatmap.png">figures/03_theme_nes_heatmap.png</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="figure-frame" tabindex="0" role="region" aria-label="Over-representation bar charts. Scroll horizontally if it is wider than the window.">
+          <img src="../assets/gse171405/03_ora_hallmark_EBw_vs_EBn.png" width="3264" height="1300"
+            alt="Bar charts of the Hallmark programs most over-represented among genes higher in wounds (Epithelial Mesenchymal Transition, Inflammatory Response, Complement) and genes lower in wounds (Estrogen Response Early, KRAS Signaling Dn).">
+        </div>
+        <figcaption>Over-representation of Hallmark programs among the genes that passed the notebook 02 cutoffs. Labels show genes in the program out of program size. File: <a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/figures/03_ora_hallmark_EBw_vs_EBn.png">figures/03_ora_hallmark_EBw_vs_EBn.png</a>.</figcaption>
+      </figure>
+    </section>
+    </div>
+    <div class="wrap">
     <section class="prose" aria-labelledby="code-heading">
       <h2 id="code-heading">Code</h2>
       <p>The notebooks download the public GEO files when they run. Those files are not stored in the repository.</p>
@@ -226,8 +274,10 @@
         <li><a href="https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/01_download_and_load.ipynb">Open notebook 01 in Colab</a></li>
         <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/02_differential_expression.ipynb">Notebook 02 (differential expression) on GitHub</a></li>
         <li><a href="https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/02_differential_expression.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open notebook 02 in Colab" width="117" height="20"></a></li>
+        <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/03_pathway_enrichment.ipynb">Notebook 03 (pathway enrichment) on GitHub</a></li>
+        <li><a href="https://colab.research.google.com/github/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/notebooks/03_pathway_enrichment.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open notebook 03 in Colab" width="117" height="20"></a></li>
         <li><a href="https://github.com/theravingrooster/rdeb-analytics/blob/main/projects/gse171405/README.md">Project README on GitHub</a></li>
-        <li><a href="https://github.com/theravingrooster/rdeb-analytics/tree/main/projects/gse171405/results">QC and differential-expression tables on GitHub</a></li>
+        <li><a href="https://github.com/theravingrooster/rdeb-analytics/tree/main/projects/gse171405/results">QC, differential-expression, and pathway tables on GitHub</a></li>
       </ul>
     </section>
     </div>

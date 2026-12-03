@@ -10,7 +10,7 @@ Each analysis uses a public dataset only. The repository does not contain patien
 
 | Project | Question | Status |
 | --- | --- | --- |
-| [GSE171405](projects/gse171405/) | RDEB wounds vs intact RDEB skin vs healthy skin | Data loading, QC, and differential expression. [Project page](https://theravingrooster.github.io/rdeb-analytics/projects/gse171405.html) |
+| [GSE171405](projects/gse171405/) | RDEB wounds vs intact RDEB skin vs healthy skin | Data loading, QC, differential expression, and pathway enrichment. [Project page](https://theravingrooster.github.io/rdeb-analytics/projects/gse171405.html) |
 
 ## Repository layout
 
